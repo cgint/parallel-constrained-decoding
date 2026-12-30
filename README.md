@@ -8,21 +8,22 @@
 
 ### How it compares
 
-| | **This engine (RLCD)** | **DSPy** (programmatic LLM) | **Jev / TypeSafe** (API) |
-|---|---|---|---|
-| **Where it runs** | Your Mac (MLX, Apple Silicon) | Your Mac or server (any LLM) | Their cloud (API) |
-| **Latency** | **~75 ms** (local, 1.5B model) | 170–8,000 ms (depends on model) | p50 687 ms (measured 2026-09, network hop) |
-| **Quality (77-way classification)** | 0.290 (weakest) | 0.842 (qwen 27B local) | **0.827 (measured 2026-09, n=600)** |
-| **Cost** | Free (electricity) | Free (local) or API cost | ~$0.042/M input tokens |
-| **Data privacy** | **100% local** | Local if you use a local model | Sent to their API |
-| **Schema validity** | 100% guaranteed (constrained decode) | Depends on model + prompt | 100% in-enum in our 1,202 choice-primitive requests (2026-09); vendor claims 100% |
-| **Best at** | Bounded choices (≤4 options), Boolean fields, low-latency routing | Open classification, complex prompts, iteration | Drop-in structured API |
+| | **This engine (RLCD)** | **MOBIUS-1 Flash FP8** (open decision model) | **DSPy** (programmatic LLM) | **Jev / TypeSafe** (API) |
+|---|---|---|---|---|
+| **Where it runs** | Your Mac (MLX, Apple Silicon) | Self-hosted GPU (`vllm-srun`, CUDA/ROCm) | Your Mac or server (any LLM) | Their cloud (API) |
+| **Latency** | **~75 ms** (local, 1.5B model) | p50 478–1,416 ms (LAN GB10 GPU) | 170–8,000 ms (depends on model) | p50 418–687 ms (measured 2026-09, network hop) |
+| **Quality (77-way classification)** | 0.290 (weakest) | **0.965 (measured 2026-12, n=600)** | 0.842 (qwen 27B local) / 0.860 (Gemini) | 0.827 (measured 2026-09, n=600) |
+| **Cost** | Free (electricity) | Free (self-hosted GPU, Apache-2.0) | Free (local) or API cost | ~$0.042/M input tokens |
+| **Data privacy** | **100% local** | **100% self-hosted** | Local if you use a local model | Sent to their API |
+| **Schema validity** | 100% guaranteed (constrained decode) | 100% in-schema (1,800/1,800 requests) | Depends on model + prompt | 100% in-enum in our 1,202 choice-primitive requests (2026-09); vendor claims 100% |
+| **Best at** | Bounded choices (≤4 options), Boolean fields, low-latency Mac routing | High-accuracy self-hosted decisions across 77/150-way choice and multi-label | Open classification, complex prompts, iteration | Drop-in structured API |
 
-> **Bottom line:** Use this engine when you need *fast, private, bounded-choice* decisions on a Mac. Use DSPy when you need *quality* on open classification and can tolerate higher latency. Use Jev when you want a *managed API* and don't mind sending data to the cloud. Full numbers: [`benchmarks/`](benchmarks/).
+> **Bottom line:** Use this engine when you need *fast, private, bounded-choice* decisions on a Mac. Use **MOBIUS-1 Flash FP8** if you have a self-hosted GPU and want the highest tested decision accuracy across all three benchmark datasets (0.965 / 0.955 / 0.501). Use DSPy when you need a general-purpose LLM with flexible prompts. Use Jev when you want a *managed API* and don't mind sending data to the cloud. Full numbers: [`benchmarks/`](benchmarks/).
 
 ### Credits
 
 - **Original engine:** [Harsha Gundala](https://huggingface.co/harshatheg) — [`harshatheg/Qwen-2.5-1B-RLCD`](https://huggingface.co/harshatheg/Qwen-2.5-1B-RLCD) on Hugging Face (Apache-2.0). This fork adds full-token enum scoring, local benchmarks, and the comparison grid.
+- **MOBIUS-1 Flash** — [vLLM Semantic Router](https://huggingface.co/vllm-sr/mobius-1-flash) open-weights looped decision model (Apache-2.0), served via `vllm-srun` and tested in FP8 (`n=600`) and INT4 (`n=200`) on the same cohorts.
 - **DSPy** — [Stanford NLP](https://dspy.ai/)'s programming framework for LLM applications. The comparison harness in `comparison/` uses DSPy as the quality reference. [DSPy GitHub](https://github.com/stanfordnlp/dspy). Published 2026-09-20 benchmark sources are archived in [`benchmarks/historical-source/`](benchmarks/historical-source/README.md).
 - **Jev / TypeSafe** — [TypeSafe AI](https://typesafe.ai/)'s structured-decision API. Referenced in the comparison as the closed-API benchmark. [Jev docs](https://docs.typesafe.ai/).
 
@@ -30,8 +31,8 @@
 
 > **Forked from** [harshatheg/Qwen-2.5-1B-RLCD](https://huggingface.co/harshatheg/Qwen-2.5-1B-RLCD) (Apache-2.0).
 > This fork adds full-token enum scoring (replacing the first-token collision fallback),
-> local benchmark experiments, and a comparison grid against DSPy (local qwen 27B and hosted
-> Gemini 3.5 Flash-Lite), Laya, and TypeSafe Jev.
+> local benchmark experiments, and a comparison grid against MOBIUS-1 Flash FP8, DSPy (local
+> qwen 27B and hosted Gemini 3.5 Flash-Lite), Laya, and TypeSafe Jev.
 
 [![Open in Spaces](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-sm.svg)](https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding)
 

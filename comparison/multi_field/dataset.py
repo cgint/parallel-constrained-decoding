@@ -61,9 +61,12 @@ def normalize_banking77(test: bytes, script: bytes) -> list[StructuredCase]:
 def _fetch(destination:Path, sources):
  destination.mkdir(parents=True,exist_ok=True); result=[]
  for name,url in sources:
+  local=destination/name
+  if local.exists():
+   data=local.read_bytes();result.append({'name':name,'url':url,'final_url':f'file://{local.resolve()}','sha256':hashlib.sha256(data).hexdigest(),'cached':True});continue
   request=Request(url,headers={'User-Agent':'rlcd-engine-comparison'})
   with urlopen(request,timeout=30) as response: data=response.read();headers=dict(response.headers.items());final_url=response.url
-  (destination/name).write_bytes(data);result.append({'name':name,'url':url,'final_url':final_url,'sha256':hashlib.sha256(data).hexdigest(),'response_headers':headers})
+  local.write_bytes(data);result.append({'name':name,'url':url,'final_url':final_url,'sha256':hashlib.sha256(data).hexdigest(),'response_headers':headers})
  return {x['name']:(destination/x['name']).read_bytes() for x in result},{'sources':result}
 
 def fetch_sources(destination: Path) -> tuple[bytes,bytes,dict[str,object]]:

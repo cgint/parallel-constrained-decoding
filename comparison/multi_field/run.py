@@ -6,6 +6,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from .adapters import DEFAULT_DSPY_MODEL,DSPyStructuredAdapter,JevStructuredAdapter,RLCDStructuredAdapter
 from .djev_adapter import DjevStructuredAdapter
+from .mobius_adapter import DEFAULT_MOBIUS_MODEL, MobiusStructuredAdapter
 from .dataset import (fetch_banking77_sources, fetch_clinc150_sources, fetch_sources,
                       normalize, normalize_banking77, normalize_clinc150,
                       parse_banking77_csv, select_banking77_cases, select_cases)
@@ -21,7 +22,7 @@ def atom(path:Path,value,lines=False):
   tmp=f.name
  os.replace(tmp,path)
 def parser():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--providers',required=True);p.add_argument('--dataset',choices=('goemotions','banking77','clinc150'),default='goemotions');p.add_argument('--limit',type=int,required=True);p.add_argument('--warmup',type=int,default=0);p.add_argument('--repetitions',type=int,default=1);p.add_argument('--out',type=Path,required=True);p.add_argument('--dspy-model',default=DEFAULT_DSPY_MODEL);p.add_argument('--jev-model',default='jev-1.13.0');p.add_argument('--djev-endpoint',default='',help='base URL of a self-hosted djev-run systemone service, e.g. http://twins:8080');p.add_argument('--allow-paid',action='store_true');p.add_argument('--dspy-no-thinking',action='store_true',help='send chat_template_kwargs.enable_thinking=false to the dspy arm (works on the pluto LiteLLM proxy for qwen thinking models)');return p
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--providers',required=True);p.add_argument('--dataset',choices=('goemotions','banking77','clinc150'),default='goemotions');p.add_argument('--limit',type=int,required=True);p.add_argument('--warmup',type=int,default=0);p.add_argument('--repetitions',type=int,default=1);p.add_argument('--out',type=Path,required=True);p.add_argument('--dspy-model',default=DEFAULT_DSPY_MODEL);p.add_argument('--jev-model',default='jev-1.13.0');p.add_argument('--djev-endpoint',default='',help='base URL of a self-hosted djev-run systemone service, e.g. http://twins:8080');p.add_argument('--mobius-endpoint',default='',help='base URL of a self-hosted vllm-srun mobius service, e.g. http://localhost:8100');p.add_argument('--mobius-model',default=DEFAULT_MOBIUS_MODEL,help='model id sent to vllm-srun /v1/decisions');p.add_argument('--allow-paid',action='store_true');p.add_argument('--dspy-no-thinking',action='store_true',help='send chat_template_kwargs.enable_thinking=false to the dspy arm (works on the pluto LiteLLM proxy for qwen thinking models)');return p
 def git():
  try:return {'commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()}
  except Exception:return {'commit':None}
@@ -41,9 +42,16 @@ def _djev_unavailable():
   def availability(self):return False
   def predict(self,case):return StructuredPrediction.unavailable('djev','djev-dgemma','no_djev_endpoint')
  return _U()
+def _mobius_unavailable(model:str):
+ class _U:
+  provider='mobius'
+  def __init__(self,m):self.model=m
+  def availability(self):return False
+  def predict(self,case):return StructuredPrediction.unavailable('mobius',self.model,'no_mobius_endpoint')
+ return _U(model)
 def main(argv=None,adapter_factories=None):
  a=parser().parse_args(argv);names=tuple(x.strip() for x in a.providers.split(',') if x.strip())
- if not names or set(names)-{'rlcd','dspy','jev','djev'} or len(set(names))!=len(names) or a.limit<=0 or a.warmup<0 or a.repetitions<=0:raise SystemExit('invalid providers or bounds')
+ if not names or set(names)-{'rlcd','dspy','jev','djev','mobius'} or len(set(names))!=len(names) or a.limit<=0 or a.warmup<0 or a.repetitions<=0:raise SystemExit('invalid providers or bounds')
  if a.dataset=='goemotions':
   test,labels,source=fetch_sources(a.out/'source');all_cases=normalize(test,labels);cases=select_cases(all_cases,a.limit);dataset={'name':'GoEmotions simplified test','source':source,'combined_sha256':hashlib.sha256(test+labels).hexdigest()};selection='first unseen positive example per canonical label in label order, then remaining test dataset order; deterministic';token_lengths=None
  elif a.dataset=='clinc150':
@@ -52,7 +60,7 @@ def main(argv=None,adapter_factories=None):
   script,train,test,source=fetch_banking77_sources(a.out/'source');all_cases=normalize_banking77(test,script);choices=all_cases[0].schema['intent']['choices'];train_categories={x[2] for x in parse_banking77_csv(train)};test_categories={x[2] for x in parse_banking77_csv(test)}
   if train_categories|test_categories != set(choices):raise ValueError(f'BANKING77 label mismatch: {sorted((train_categories|test_categories)^set(choices))}')
   cases=select_banking77_cases(all_cases,a.limit);dataset={'name':'BANKING77 test','source':source,'combined_sha256':hashlib.sha256(script+train+test).hexdigest()};selection='random sample without replacement using fixed seed 20260919';token_lengths=enum_token_lengths(choices)
- factories=adapter_factories or {'rlcd':lambda:RLCDStructuredAdapter(),'dspy':lambda:DSPyStructuredAdapter(a.dspy_model,no_thinking=a.dspy_no_thinking),'jev':lambda:JevStructuredAdapter(a.jev_model),'djev':(lambda:DjevStructuredAdapter(a.djev_endpoint) if a.djev_endpoint else _djev_unavailable())};configs={};rows=[];summaries={};started=time.perf_counter()
+ factories=adapter_factories or {'rlcd':lambda:RLCDStructuredAdapter(),'dspy':lambda:DSPyStructuredAdapter(a.dspy_model,no_thinking=a.dspy_no_thinking),'jev':lambda:JevStructuredAdapter(a.jev_model),'djev':(lambda:DjevStructuredAdapter(a.djev_endpoint) if a.djev_endpoint else _djev_unavailable()),'mobius':(lambda:MobiusStructuredAdapter(a.mobius_endpoint,model=a.mobius_model) if a.mobius_endpoint else _mobius_unavailable(a.mobius_model))};configs={};rows=[];summaries={};started=time.perf_counter()
  for name in names:
   ad=factories[name]()
   if name=='jev' and not a.allow_paid:available,reason=False,'paid_provider_not_allowed'
