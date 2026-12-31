@@ -8,15 +8,12 @@
 
 ### How it compares
 
-| | **This engine (RLCD)** | **MOBIUS-1 Flash FP8** (open decision model) | **DSPy** (programmatic LLM) | **Jev / TypeSafe** (API) |
-|---|---|---|---|---|
-| **Where it runs** | Your Mac (MLX, Apple Silicon) | Self-hosted GPU (`vllm-srun`, CUDA/ROCm) | Your Mac or server (any LLM) | Their cloud (API) |
-| **Latency** | **~75 ms** (local, 1.5B model) | p50 478–1,416 ms (LAN GB10 GPU) | 170–9,230 ms (depends on model & thinking) | p50 418–687 ms (measured 2026-09, network hop) |
-| **Quality (77-way classification)** | 0.290 (weakest) | **0.965 (measured 2026-12, n=600)** | 0.842 (qwen) · 0.860 (Gemini 3.5) · 0.898–0.908 (Gemini 4) | 0.827 (measured 2026-09, n=600) |
-| **Cost** | Free (electricity) | Free (self-hosted GPU, Apache-2.0) | Free (local) or API cost | ~$0.042/M input tokens |
-| **Data privacy** | **100% local** | **100% self-hosted** | Local if you use a local model | Sent to their API |
-| **Schema validity** | 100% guaranteed (constrained decode) | 100% in-schema (1,800/1,800 requests) | Depends on model + prompt | 100% in-enum in our 1,202 choice-primitive requests (2026-09); vendor claims 100% |
-| **Best at** | Bounded choices (≤4 options), Boolean fields, low-latency Mac routing | High-accuracy self-hosted decisions across 77/150-way choice and multi-label | Open classification, complex prompts, iteration | Drop-in structured API |
+|  | **Where it runs** | **Latency** | **Quality (77-way classification)** | **Cost** | **Data privacy** | **Schema validity** | **Best at** |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **This engine (RLCD)** | Your Mac (MLX, Apple Silicon) | **~75 ms** (local, 1.5B model) | 0.290 (weakest) | Free (electricity) | **100% local** | 100% guaranteed (constrained decode) | Bounded choices (≤4 options), Boolean fields, low-latency Mac routing |
+| **MOBIUS-1 Flash FP8** (open decision model) | Self-hosted GPU (`vllm-srun`, CUDA/ROCm) | p50 478–1,416 ms (LAN GB10 GPU) | **0.965 (measured 2026-12, n=600)** | Free (self-hosted GPU, Apache-2.0) | **100% self-hosted** | 100% in-schema (1,800/1,800 requests) | High-accuracy self-hosted decisions across 77/150-way choice and multi-label |
+| **DSPy** (programmatic LLM) | Your Mac or server (any LLM) | 170–9,230 ms (depends on model & thinking) | 0.842 (qwen) · 0.860 (Gemini 3.5) · 0.898–0.908 (Gemini 4) | Free (local) or API cost | Local if you use a local model | Depends on model + prompt | Open classification, complex prompts, iteration |
+| **Jev / TypeSafe** (API) | Their cloud (API) | p50 418–687 ms (measured 2026-09, network hop) | 0.827 (measured 2026-09, n=600) | ~$0.042/M input tokens | Sent to their API | 100% in-enum in our 1,202 choice-primitive requests (2026-09); vendor claims 100% | Drop-in structured API |
 
 > **Bottom line:** Use this engine when you need *fast, private, bounded-choice* decisions on a Mac. Use **MOBIUS-1 Flash FP8** if you have a self-hosted GPU and want frontier-grade decision accuracy without API spend (0.965 / 0.955 / 0.501 — beating Gemini 4 Neon on BANKING77, tying it on GoEmotions at 6.5× lower latency, and trailing by 0.5 pts on CLINC150). Use DSPy (qwen / Gemini 4 Hydrogen & Neon) when you need a general-purpose LLM with flexible prompts. Use Jev when you want a *managed API* and don't mind sending data to the cloud. Full numbers: [`benchmarks/`](benchmarks/).
 

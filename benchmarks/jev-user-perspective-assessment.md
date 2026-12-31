@@ -41,11 +41,12 @@ The local Qwen arm should not be described as Qwen2.5-27B.
 
 The preserved run metrics in `benchmarks/historical-source/provenance.json` report:
 
-| Task | Metric | DSPy · Gemini | DSPy · local Qwen, thinking OFF | Jev |
-|---|---|---:|---:|---:|
-| BANKING77 | Top-1 accuracy | 0.860000 | 0.841667 | 0.826667 |
-| CLINC150 + OOS | Top-1 accuracy | 0.911667 | 0.875000 | 0.726667 |
-| GoEmotions | Multi-label micro-F1 | 0.384150 | 0.369054 | 0.228839 |
+|  | BANKING77 | CLINC150 + OOS | GoEmotions |
+| --- | ---: | ---: | ---: |
+| Metric | Top-1 accuracy | Top-1 accuracy | Multi-label micro-F1 |
+| DSPy · Gemini | 0.860000 | 0.911667 | 0.384150 |
+| DSPy · local Qwen, thinking OFF | 0.841667 | 0.875000 | 0.369054 |
+| Jev | 0.826667 | 0.726667 | 0.228839 |
 
 Gemini exceeds Jev by 3.33 percentage points of top-1 accuracy on BANKING77 and 18.50 percentage points on CLINC150 + OOS. The GoEmotions difference is approximately 0.15531 micro-F1; it is not an ordinary accuracy difference.
 

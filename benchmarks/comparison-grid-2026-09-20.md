@@ -1,6 +1,6 @@
 # Comparison grid — results (2026-09-20, updated 2026-12-31)
 
-**Grid complete: 27 cells (3 datasets × 9 arms), all n=600 (limit 200 × reps 3), zero missing.**
+**Grid complete: 27 cells (9 arms × 3 datasets), all n=600 (limit 200 × reps 3), zero missing.**
 Jev column added 2026-09-23 (`jev-1.13.0`); MOBIUS-1 Flash FP8 column added 2026-12-30
 (`vllm-sr/mobius-1-flash-FP8`, rev `1605cd40`, served via `vllm-srun 0.2.0` on a LAN NVIDIA GB10
 host, `--batch-window-ms 0`); Gemini 4 Hydrogen (`gemini/gemini-4-hydrogen`) and Gemini 4 Neon
@@ -11,11 +11,17 @@ fixed-seed random sample for banking77/clinc150, deterministic label order for g
 
 ## The grid (quality = micro-F1 or top-1; latency = p50 client ms)
 
-| dataset | dspy · qwen · thinking ON | dspy · qwen · thinking OFF | rlcd (3 reps) | laya | dspy · Gemini 3.5 Flash-Lite | **dspy · Gemini 4 Hydrogen** | **dspy · Gemini 4 Neon** | jev (API) | **mobius-1-flash-FP8 (LAN GPU)** |
-|---|---|---|---|---|---|---|---|---|---|
-| **banking77** | 0.843 @850ms | 0.842 @168ms | 0.290 / 0.290 / 0.290 @2032–2399ms | 0.345 @**31ms** | 0.860 @704ms | 0.898 @1941ms | 0.908 @4421ms | 0.827 @687ms | **0.965** @478ms |
-| **goemotions¹²** | 0.376 @8068ms | 0.369 @7051ms | 0.120 / 0.120 / 0.120 @219–322ms | 0.378 @**126ms** | 0.384 @1062ms | 0.459 @3778ms | 0.500 @9230ms | 0.229 @418ms | **0.501** @1416ms |
-| **clinc150** | 0.903 @1079ms | 0.875 @222ms | 0.310 / 0.310 / 0.310 @3815–4523ms | 0.430 @**91ms** | 0.912 @4458ms | **0.960** @1809ms | **0.960** @4326ms | 0.727 @427ms | 0.955 @686ms |
+| arm | **banking77** | **goemotions** | **clinc150** |
+| --- | --- | --- | --- |
+| dspy · qwen · thinking ON | 0.843 @850ms | 0.376 @8068ms | 0.903 @1079ms |
+| dspy · qwen · thinking OFF | 0.842 @168ms | 0.369 @7051ms | 0.875 @222ms |
+| rlcd (3 reps) | 0.290 / 0.290 / 0.290 @2032–2399ms | 0.120 / 0.120 / 0.120 @219–322ms | 0.310 / 0.310 / 0.310 @3815–4523ms |
+| laya | 0.345 @**31ms** | 0.378 @**126ms** | 0.430 @**91ms** |
+| dspy · Gemini 3.5 Flash-Lite | 0.860 @704ms | 0.384 @1062ms | 0.912 @4458ms |
+| **dspy · Gemini 4 Hydrogen** | 0.898 @1941ms | 0.459 @3778ms | **0.960** @1809ms |
+| **dspy · Gemini 4 Neon** | 0.908 @4421ms | 0.500 @9230ms | **0.960** @4326ms |
+| jev (API) | 0.827 @687ms | 0.229¹ @418ms | 0.727 @427ms |
+| **mobius-1-flash-FP8 (LAN GPU)** | **0.965** @478ms | **0.501**² @1416ms | 0.955 @686ms |
 
 ¹ Jev goe cell: 28 booleans via the Noul primitive, threshold p ≥ 0.5 (documented default for
 symmetric yes/no cost; not tuned). Raw per-field probabilities are persisted in the run's
