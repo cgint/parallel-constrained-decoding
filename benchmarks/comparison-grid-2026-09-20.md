@@ -1,10 +1,10 @@
 # Comparison grid — results (2026-09-20, updated 2026-12-31)
 
 **Grid complete: 27 cells (9 arms × 3 datasets), all n=600 (limit 200 × reps 3), zero missing.**
-Jev column added 2026-09-23 (`jev-1.13.0`); MOBIUS-1 Flash FP8 column added 2026-12-30
+Jev row added 2026-09-23 (`jev-1.13.0`); MOBIUS-1 Flash FP8 row added 2026-12-30
 (`vllm-sr/mobius-1-flash-FP8`, rev `1605cd40`, served via `vllm-srun 0.2.0` on a LAN NVIDIA GB10
 host, `--batch-window-ms 0`); Gemini 4 Hydrogen (`gemini/gemini-4-hydrogen`) and Gemini 4 Neon
-(`gemini/gemini-4-neon`) columns added 2026-12-31 (DSPy harness, API default thinking). Selected
+(`gemini/gemini-4-neon`) rows added 2026-12-31 (DSPy harness, API default thinking). Selected
 200-case ID sets and dataset SHA-256 hashes are byte-identical across all nine arms (selection:
 fixed-seed random sample for banking77/clinc150, deterministic label order for goemotions;
 3 repetitions, 1 warmup).
@@ -13,15 +13,17 @@ fixed-seed random sample for banking77/clinc150, deterministic label order for g
 
 | arm | **banking77** | **goemotions** | **clinc150** |
 | --- | --- | --- | --- |
-| dspy · qwen · thinking ON | 0.843 @850ms | 0.376 @8068ms | 0.903 @1079ms |
-| dspy · qwen · thinking OFF | 0.842 @168ms | 0.369 @7051ms | 0.875 @222ms |
-| rlcd (3 reps) | 0.290 / 0.290 / 0.290 @2032–2399ms | 0.120 / 0.120 / 0.120 @219–322ms | 0.310 / 0.310 / 0.310 @3815–4523ms |
+| dspy · qwen3.8-27b · thinking ON | 0.843 @850ms | 0.376 @8068ms | 0.903 @1079ms |
+| dspy · qwen3.8-27b · thinking OFF | 0.842 @168ms | 0.369 @7051ms | 0.875 @222ms |
+| rlcd (3×n=600) | 0.290 / 0.290 / 0.290 @2032–2399ms | 0.120 / 0.120 / 0.120 @219–322ms | 0.310 / 0.310 / 0.310 @3815–4523ms |
 | laya | 0.345 @**31ms** | 0.378 @**126ms** | 0.430 @**91ms** |
 | dspy · Gemini 3.5 Flash-Lite | 0.860 @704ms | 0.384 @1062ms | 0.912 @4458ms |
 | **dspy · Gemini 4 Hydrogen** | 0.898 @1941ms | 0.459 @3778ms | **0.960** @1809ms |
 | **dspy · Gemini 4 Neon** | 0.908 @4421ms | 0.500 @9230ms | **0.960** @4326ms |
-| jev (API) | 0.827 @687ms | 0.229¹ @418ms | 0.727 @427ms |
-| **mobius-1-flash-FP8 (LAN GPU)** | **0.965** @478ms | **0.501**² @1416ms | 0.955 @686ms |
+| jev | 0.827 @687ms | 0.229¹ @418ms | 0.727 @427ms |
+| **mobius-1-flash-FP8** | **0.965** @478ms | **0.501**² @1416ms | 0.955 @686ms |
+
+**Deployment legend** — Latency is client-side p50 ms measured from the Apple Silicon Mac runner. **Mac (MLX, in-process):** rlcd, laya — no network hop. **LAN service:** dspy·qwen3.8-27b via the LiteLLM router (`pluto`) to a LAN backend (spark/twins machine), and mobius-1-flash-FP8 via `vllm-srun` directly on a LAN host. **Cloud API:** dspy·Gemini arms, jev — internet round-trip.
 
 ¹ Jev goe cell: 28 booleans via the Noul primitive, threshold p ≥ 0.5 (documented default for
 symmetric yes/no cost; not tuned). Raw per-field probabilities are persisted in the run's
@@ -58,11 +60,12 @@ BANKING77 check (`n=200×1`, same cohort) against `mobius-1-flash-INT4` gave 0.9
    holds #1 on BANKING77 (`0.965` @478ms, +5.7 pts over Neon / +6.7 pts over Hydrogen at 4–9×
    lower latency) and ties Neon at #1 on GoEmotions (`0.501` vs `0.500`, 6.5× faster)** while
    trailing Hydrogen/Neon by just 0.5 pts on CLINC150 (`0.955` vs `0.960`, 2.6–6.3× faster) —
-   all 100% deterministic across 3 reps and 100% schema-valid on a single local GB10 GPU.
+   all 100% deterministic across 3 reps and 100% schema-valid on a single self-hosted LAN GPU.
    Caveat: banking77/clinc150 appear in Mobius's published Jev Decision Index table; goemotions
    does not.
-6. **Among general-purpose local arms (no CUDA GPU required):** qwen-OFF (168–222ms, 0.842–0.875
-   on the two intent datasets) is the strongest LLM arm; laya dominates latency (31–126ms); RLCD
+6. **Among general-purpose self-hosted arms (no cloud API):** qwen-OFF (168–222ms, 0.842–0.875
+   on the two intent datasets; LAN-served via the LiteLLM router (`pluto`) to a LAN backend) is
+   the strongest LLM arm; laya dominates latency (31–126ms); RLCD
    as-shipped is not competitive on quality for these presets.
 7. **Jev (closed API, added 09-23) is never the top arm** (0.827 @687ms on banking77: trails
    mobius-1-flash-FP8's 0.965 @478ms, qwen-OFF's 0.842 @168ms, and all Gemini arms 0.860–0.908).

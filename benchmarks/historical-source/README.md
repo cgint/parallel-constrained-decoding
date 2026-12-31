@@ -117,8 +117,7 @@ PYTHONPATH="$PWD" .venv/bin/python -m comparison.multi_field.run \
 ```
 
 The historical dspy model string was
-`qwen3.8-27b-nvfp4-dflash2-direct@<local-host>:40115` (a local LiteLLM
-proxy endpoint on the original machine; `<local-host>` placeholder in docs —
+`qwen3.8-27b-nvfp4-dflash2-direct@<local-host>:40115` (a self-hosted LiteLLM router endpoint on a private LAN host (pluto), routing to a LAN backend machine; `<local-host>` placeholder in docs —
 the archived drivers retain the original host). The Gemini arm used the
 hosted `gemini/gemini-3.5-flash-lite`.
 
