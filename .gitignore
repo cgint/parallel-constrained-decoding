@@ -96,6 +96,37 @@ comparison/tests/*
 # New audit / Djev-probe tests: not historical (Djev tooling, post-grid) — excluded:
 /comparison/tests/test_grid_audit.py
 /comparison/tests/test_djev_probe.py
+# Readable DSPy tasks (new code, not historical; see comparison/dspy/README.md).
+# Explicit per-file; plan, status, results and scratch stay ignored.
+!comparison/dspy/
+comparison/dspy/*
+!comparison/dspy/__init__.py
+!comparison/dspy/README.md
+!comparison/dspy/parity_smoke.py
+!comparison/dspy/parity.py
+!comparison/dspy/test_parity.py
+!comparison/dspy/test_parity_smoke.py
+!comparison/dspy/banking77/
+comparison/dspy/banking77/*
+!comparison/dspy/banking77/__init__.py
+!comparison/dspy/banking77/signature.py
+!comparison/dspy/banking77/run.py
+!comparison/dspy/banking77/test_run.py
+!comparison/dspy/banking77/test_parity.py
+!comparison/dspy/clinc150/
+comparison/dspy/clinc150/*
+!comparison/dspy/clinc150/__init__.py
+!comparison/dspy/clinc150/signature.py
+!comparison/dspy/clinc150/run.py
+!comparison/dspy/clinc150/test_run.py
+!comparison/dspy/clinc150/test_parity.py
+!comparison/dspy/goemotions/
+comparison/dspy/goemotions/*
+!comparison/dspy/goemotions/__init__.py
+!comparison/dspy/goemotions/signature.py
+!comparison/dspy/goemotions/run.py
+!comparison/dspy/goemotions/test_run.py
+!comparison/dspy/goemotions/test_parity.py
 
 # Published historical source snapshot (see benchmarks/historical-source/README.md)
 benchmarks/historical-source/*
